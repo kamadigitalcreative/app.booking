@@ -34,7 +34,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="shortcut icon" href="favicon.svg">
 
-  <link rel="stylesheet" href="style.css?v=3.2">
+  <link rel="stylesheet" href="style.css?v=3.5">
 </head>
 
 <body class="min-h-screen font-sans antialiased flex flex-col justify-center items-center p-4 py-8">
@@ -63,7 +63,7 @@
       </div>
 
       <!-- HEADER -->
-      <div class="p-8 text-center relative overflow-hidden border-b"
+      <div class="p-6 pt-16 sm:p-8 text-center relative overflow-hidden border-b"
         style="background: var(--bg-card-subtle); border-color: var(--border-color);">
         <div class="flex items-center justify-center mx-auto mb-3">
           <svg id="portalLogoSvg" viewBox="0 0 100 100" class="w-16 h-16 rounded-2xl shadow-md" xmlns="http://www.w3.org/2000/svg">
@@ -244,7 +244,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="i18n.js?v=3.2"></script>
+  <script src="i18n.js?v=3.5"></script>
 
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx_MRP6SWoCXMqGuLaxEDWZR8CowGZ08ccICHoAfdVw6hbfz_8PJbJA2adXcJYHaGQx/exec';
@@ -466,8 +466,11 @@
         let prodHarga = Number(prod.harga) || 0;
 
         div.innerHTML = `
-          <div class="package-card p-4 rounded-2xl card glass-card cursor-pointer transition-all hover:shadow-md border" id="prod-card-${index}" onclick="selectPackage(${index})">
-            <h6 class="font-extrabold text-sm mb-1" style="color: var(--text-main);">${prodName}</h6>
+          <div class="package-card relative p-4 rounded-2xl card glass-card cursor-pointer transition-all hover:shadow-md border" id="prod-card-${index}" onclick="selectPackage(${index})">
+            <span class="selected-badge hidden absolute top-3 right-3 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold items-center gap-1 shadow-sm">
+              <i class="fa-solid fa-circle-check"></i> Dipilih
+            </span>
+            <h6 class="font-extrabold text-sm mb-1 pr-16" style="color: var(--text-main);">${prodName}</h6>
             <div class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 mb-1.5">${formatRp(prodHarga)}</div>
             <p class="text-[11px] text-slate-500 leading-relaxed">${prod.catatan || prod.jenis || ''}</p>
           </div>
@@ -478,11 +481,15 @@
 
     function selectPackage(index) {
       document.querySelectorAll('.package-card').forEach(c => {
-        c.classList.remove('ring-2', 'ring-indigo-600', 'border-indigo-600');
+        c.classList.remove('is-selected', 'ring-2', 'ring-indigo-600', 'border-indigo-600');
+        const badge = c.querySelector('.selected-badge');
+        if (badge) { badge.classList.add('hidden'); badge.classList.remove('inline-flex'); }
       });
       const selectedCard = document.getElementById('prod-card-' + index);
       if (selectedCard) {
-        selectedCard.classList.add('ring-2', 'ring-indigo-600', 'border-indigo-600');
+        selectedCard.classList.add('is-selected', 'ring-2', 'ring-indigo-600', 'border-indigo-600');
+        const badge = selectedCard.querySelector('.selected-badge');
+        if (badge) { badge.classList.remove('hidden'); badge.classList.add('inline-flex'); }
       }
       selectedProduct = allProducts[index];
       recalculateTotal();
@@ -548,13 +555,16 @@
         let surchargeText = t.talent_surcharge > 0 ? `+ ${formatRp(t.talent_surcharge)}` : 'Standard Rate';
 
         div.innerHTML = `
-          <div class="talent-card p-4 rounded-2xl card glass-card cursor-pointer transition-all hover:shadow-md border" id="talent-card-${index}" onclick="selectTalent(${index})">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">
+          <div class="talent-card relative p-4 rounded-2xl card glass-card cursor-pointer transition-all hover:shadow-md border" id="talent-card-${index}" onclick="selectTalent(${index})">
+            <span class="selected-badge hidden absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold items-center gap-1 shadow-sm">
+              <i class="fa-solid fa-circle-check"></i> Dipilih
+            </span>
+            <div class="flex items-center gap-3 pr-14">
+              <div class="w-10 h-10 shrink-0 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">
                 <i class="fa-solid fa-user"></i>
               </div>
-              <div>
-                <h6 class="font-extrabold text-xs" style="color: var(--text-main);">${t.fullname}</h6>
+              <div class="min-w-0">
+                <h6 class="font-extrabold text-xs truncate" style="color: var(--text-main);">${t.fullname}</h6>
                 <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded-md">${t.role}</span>
               </div>
             </div>
@@ -567,11 +577,15 @@
 
     function selectTalent(index) {
       document.querySelectorAll('.talent-card').forEach(c => {
-        c.classList.remove('ring-2', 'ring-emerald-500', 'border-emerald-500');
+        c.classList.remove('is-selected', 'ring-2', 'ring-emerald-500', 'border-emerald-500');
+        const badge = c.querySelector('.selected-badge');
+        if (badge) { badge.classList.add('hidden'); badge.classList.remove('inline-flex'); }
       });
       const selectedCard = document.getElementById('talent-card-' + index);
       if (selectedCard) {
-        selectedCard.classList.add('ring-2', 'ring-emerald-500', 'border-emerald-500');
+        selectedCard.classList.add('is-selected', 'ring-2', 'ring-emerald-500', 'border-emerald-500');
+        const badge = selectedCard.querySelector('.selected-badge');
+        if (badge) { badge.classList.remove('hidden'); badge.classList.add('inline-flex'); }
       }
       selectedTalent = availableTalents[index];
       recalculateTotal();

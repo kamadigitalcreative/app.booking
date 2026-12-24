@@ -984,3 +984,32 @@ tbody tr:hover, .table tbody tr:hover, tbody tr:hover > td {
   border-color: rgba(255, 255, 255, 0.15) !important;
   color: #f8fafc !important;
 }
+
+/* ==========================================================================
+   BOOKING PORTAL: SELECTED PACKAGE & CREW HIGHLIGHT STATES
+   ========================================================================== */
+.package-card.is-selected {
+  border: 2px solid #4f46e5 !important;
+  background: rgba(79, 70, 229, 0.1) !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2), 0 8px 20px -4px rgba(79, 70, 229, 0.25) !important;
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .package-card.is-selected {
+  border: 2px solid #818cf8 !important;
+  background: rgba(99, 102, 241, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.28), 0 8px 20px -4px rgba(0, 0, 0, 0.4) !important;
+}
+
+.talent-card.is-selected {
+  border: 2px solid #10b981 !important;
+  background: rgba(16, 185, 129, 0.1) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 8px 20px -4px rgba(16, 185, 129, 0.25) !important;
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .talent-card.is-selected {
+  border: 2px solid #34d399 !important;
+  background: rgba(16, 185, 129, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28), 0 8px 20px -4px rgba(0, 0, 0, 0.4) !important;
+}
