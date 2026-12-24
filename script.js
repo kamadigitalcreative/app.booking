@@ -2141,8 +2141,7 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
 
       let set = (dbPengaturan && dbPengaturan.length > 0) ? dbPengaturan[0] : {};
       let brandName = set.brand || 'Kama Visual';
-      let baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-      let bookingUrl = baseUrl + 'booking.html';
+      let bookingUrl = getPublicBookingUrl();
 
       if (type === 'invite') {
         waTemplate.value = `Halo Kak {NAMA},\n\nTerima kasih telah menghubungi ${brandName}! ✨\n\nUntuk mempermudah pemilihan paket photoshoot, cek ketersediaan tanggal, serta menentukan slot jam acara, silakan isi Form Booking Online resmi kami di link berikut:\n\n🔗 ${bookingUrl}\n\nJika ada pertanyaan mengenai detail paket, jangan ragu untuk tanyakan ke kami ya Kak. Terima kasih! 🙏`;
@@ -2192,17 +2191,47 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
     // ==========================================
     // 15. RENDER PAGE: BOOKING ONLINE & LINK PUBLIK
     // ==========================================
+    function toBrandSlug(name) {
+      return String(name || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'booking';
+    }
+
+    function getPublicBookingUrl() {
+      let set = (dbPengaturan && dbPengaturan.length > 0) ? dbPengaturan[0] : {};
+      let brandName = set.brand || set.app_name || 'Kama Visual';
+      let slug = toBrandSlug(brandName);
+
+      const isLocal = window.location.protocol === 'file:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+
+      if (isLocal) {
+        let basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+        let origin = window.location.origin === 'null' ? '' : window.location.origin;
+        return `${origin}${basePath}booking.html?brand=${slug}`;
+      }
+
+      // Production (GitHub Pages): Clean URL menggunakan nama brand (cth: https://vendor.kamacreative.my.id/kama-visual)
+      return `${window.location.origin}/${slug}`;
+    }
+
     window.renderBookingLink = function () {
       const publicUrlInput = document.getElementById('publicBookingUrlInput');
       const qrImg = document.getElementById('qrCodeImage');
       const waTemplate = document.getElementById('waInviteTemplate');
+      const openBtn = document.getElementById('openPublicBookingBtn');
 
       if (!publicUrlInput) return;
 
-      // Construct booking.html absolute URL
-      let baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-      let bookingUrl = baseUrl + 'booking.html';
+      let bookingUrl = getPublicBookingUrl();
       publicUrlInput.value = bookingUrl;
+
+      if (openBtn) {
+        openBtn.href = bookingUrl;
+      }
 
       // Update QR Code image
       if (qrImg) {
@@ -2210,10 +2239,8 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
       }
 
       // Preset WA Invitation template
-      if (waTemplate && !waTemplate.value) {
-        let set = (dbPengaturan && dbPengaturan.length > 0) ? dbPengaturan[0] : {};
-        let brandName = set.brand || 'Kama Visual';
-        waTemplate.value = `Halo Kak {NAMA},\n\nTerima kasih telah menghubungi ${brandName}! ✨\n\nUntuk mempermudah pemilihan paket photoshoot, cek ketersediaan tanggal, serta menentukan slot jam acara, silakan isi Form Booking Online resmi kami di link berikut:\n\n🔗 ${bookingUrl}\n\nJika ada pertanyaan mengenai detail paket, jangan ragu untuk tanyakan ke kami ya Kak. Terima kasih! 🙏`;
+      if (waTemplate) {
+        changeWaTemplate();
       }
     };
 
@@ -2227,9 +2254,11 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
     window.downloadQRCode = function () {
       const qrImg = document.getElementById('qrCodeImage');
       if (qrImg && qrImg.src) {
+        let set = (dbPengaturan && dbPengaturan.length > 0) ? dbPengaturan[0] : {};
+        let slug = toBrandSlug(set.brand || set.app_name || 'studio');
         const a = document.createElement('a');
         a.href = qrImg.src;
-        a.download = 'QR_Code_Booking_KamaVisual.png';
+        a.download = `QR_Code_Booking_${slug}.png`;
         a.target = '_blank';
         a.click();
       }

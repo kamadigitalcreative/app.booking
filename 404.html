@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mengarahkan ke Portal Booking...</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #ECA935;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    p { font-size: 13px; font-weight: 600; color: #64748b; }
+  </style>
+  <script>
+    (function () {
+      var rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+      // Hilangkan prefix "booking/" jika ada
+      if (rawPath.toLowerCase().indexOf('booking/') === 0) {
+        rawPath = rawPath.substring(8);
+      }
+      var slug = rawPath.split('/')[0] || '';
+      var query = window.location.search ? window.location.search.replace(/^\?/, '&') : '';
+
+      // Jika kosong atau mengarah ke file sistem, kembalikan ke beranda
+      if (!slug || /\.(html|js|css|svg|png|jpg|jpeg|webp|ico|json)$/i.test(slug)) {
+        window.location.replace('/');
+        return;
+      }
+
+      // Arahkan ke halaman booking.html dengan parameter brand
+      window.location.replace('/booking.html?brand=' + encodeURIComponent(slug) + query);
+    })();
+  </script>
+</head>
+
+<body>
+  <div class="spinner"></div>
+  <p>Membuka portal booking...</p>
+</body>
+
+</html>

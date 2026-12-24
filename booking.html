@@ -66,7 +66,7 @@
       <div class="p-8 text-center relative overflow-hidden border-b"
         style="background: var(--bg-card-subtle); border-color: var(--border-color);">
         <div class="flex items-center justify-center mx-auto mb-3">
-          <svg viewBox="0 0 100 100" class="w-16 h-16 rounded-2xl shadow-md" xmlns="http://www.w3.org/2000/svg">
+          <svg id="portalLogoSvg" viewBox="0 0 100 100" class="w-16 h-16 rounded-2xl shadow-md" xmlns="http://www.w3.org/2000/svg">
             <rect width="100" height="100" rx="22" fill="#ECA935" />
             <path
               d="M 19.5 24 C 19.5 18.5 24 14 29.5 14 H 57 C 71 14 80 21 80 32.5 C 80 41 74 47.5 64 50.5 C 76 53.5 83 61.5 83 74.5 C 83 87 72.5 96 57 96 H 29.5 C 24 96 19.5 91.5 19.5 86 Z"
@@ -78,6 +78,7 @@
             <path d="M 35 52 L 43 60 L 57 44" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"
               stroke-linejoin="round" fill="none" />
           </svg>
+          <img id="portalLogoImg" src="" alt="Brand Logo" class="hidden max-h-16 max-w-[160px] object-contain rounded-2xl shadow-md">
         </div>
         <h3 class="text-3xl font-extrabold tracking-tight" style="color: var(--text-main);">Book<span
             style="color: #ECA935;">Hive</span></h3>
@@ -381,6 +382,24 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
+
+      // Tangkap nama brand dari URL (?brand=nama-brand) & tampilkan clean URL di address bar
+      const urlParams = new URLSearchParams(window.location.search);
+      const brandSlug = (urlParams.get('brand') || '').trim();
+      if (brandSlug) {
+        const prettyBrand = brandSlug.replace(/-/g, ' ').toUpperCase();
+        if (document.getElementById('portalSubTitle')) {
+          document.getElementById('portalSubTitle').innerText = prettyBrand + ' - BOOKING ONLINE';
+        }
+        document.title = `Booking Online - ${prettyBrand}`;
+        const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (!isLocal && window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, '', '/' + encodeURIComponent(brandSlug));
+          } catch (e) {}
+        }
+      }
+
       const today = getTodayString();
       document.querySelectorAll('.booking-date-input').forEach(inp => {
         inp.setAttribute('min', today);
@@ -402,6 +421,17 @@
             let set = res.data.pengaturan[0];
             if (set.brand && document.getElementById('portalSubTitle')) {
               document.getElementById('portalSubTitle').innerText = (set.brand + ' - ' + (set.tagline || 'BOOKING ONLINE')).toUpperCase();
+              document.title = `Booking Online - ${set.brand}`;
+            }
+            const logoSrc = (set.logo_app && set.logo_app.trim() !== '') ? set.logo_app : (set.logo_inv || '');
+            if (logoSrc) {
+              const svgEl = document.getElementById('portalLogoSvg');
+              const imgEl = document.getElementById('portalLogoImg');
+              if (svgEl) svgEl.classList.add('hidden');
+              if (imgEl) {
+                imgEl.src = logoSrc;
+                imgEl.classList.remove('hidden');
+              }
             }
           }
           fetchAvailableTalents();
