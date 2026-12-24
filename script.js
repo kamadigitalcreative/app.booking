@@ -1339,29 +1339,26 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
       // Render Tab 1: Order & Pemasukan (ACC)
       if (tb) {
         if (accList.length === 0) {
-          tb.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-6">Tidak ada order terkonfirmasi pada filter ini</td></tr>`;
+          tb.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-6">Tidak ada order terkonfirmasi pada filter ini</td></tr>`;
         } else {
           tb.innerHTML = accList.map((p, i) => {
             let rawDate = String(p.tanggal || ''); let tglHtml = '';
             if (rawDate.includes(',')) {
               let tglArr = rawDate.split(',');
-              tglHtml = `<div class="flex flex-col gap-1">
-                <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold"><i class="fa-regular fa-clock me-1"></i>D1: ${safeDate(tglArr[0])}</span>
-                <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold"><i class="fa-regular fa-clock me-1"></i>D2: ${safeDate(tglArr[1])}</span>
+              tglHtml = `<div class="flex flex-col gap-0.5 mt-1">
+                <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">D1: ${safeDate(tglArr[0])}</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">D2: ${safeDate(tglArr[1])}</span>
               </div>`;
             } else {
-              tglHtml = `<span class="font-medium text-slate-700 dark:text-slate-300">${safeDate(p.tanggal)}</span>`;
+              tglHtml = `<div class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-1"><i class="fa-regular fa-calendar me-1 text-slate-400"></i>${safeDate(p.tanggal)}</div>`;
             }
 
             let rawTeam = String(p.team || ''); let teamHtml = '';
             if (rawTeam.includes('|')) {
               let tmArr = rawTeam.split('|');
-              teamHtml = `<div class="flex flex-col gap-0.5">
-                <span class="font-bold text-[11px] text-indigo-600 dark:text-indigo-400">D1: ${tmArr[0] ? tmArr[0].trim() : '-'}</span>
-                <span class="font-bold text-[11px] text-purple-600 dark:text-purple-400">D2: ${tmArr[1] ? tmArr[1].trim() : '-'}</span>
-              </div>`;
+              teamHtml = `<div class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">D1: ${tmArr[0] ? tmArr[0].trim() : '-'} | D2: ${tmArr[1] ? tmArr[1].trim() : '-'}</div>`;
             } else {
-              teamHtml = `<span class="font-semibold text-slate-800 dark:text-slate-200">${p.team || '-'}</span>`;
+              teamHtml = `<div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-user-check text-slate-400 me-1"></i>${p.team || '-'}</div>`;
             }
 
             const st = getOrderStatus(p);
@@ -1369,22 +1366,25 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
 
             return `
               <tr class="${p._isSyncing ? 'syncing-item' : ''} hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-400">${i + 1}</td>
-                <td class="py-3 px-4"><span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 border rounded-lg font-mono font-bold text-[11px]">${p.id_trx || '-'}</span></td>
-                <td class="py-3 px-4">${tglHtml}</td>
-                <td class="py-3 px-4">
-                  <div class="font-extrabold text-sm" style="color: var(--text-main);">${p.client || '-'}</div>
+                <td class="py-2.5 px-2.5 font-bold text-slate-400">${i + 1}</td>
+                <td class="py-2.5 px-2.5">
+                  <span class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 border rounded font-mono font-bold text-[10px]">${p.id_trx || '-'}</span>
+                  ${tglHtml}
+                </td>
+                <td class="py-2.5 px-2.5">
+                  <div class="font-extrabold text-xs leading-snug" style="color: var(--text-main);">${p.client || '-'}</div>
                   <div class="text-[11px] text-slate-500 font-medium mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>${p.phone || '-'}</div>
                 </td>
-                <td class="py-3 px-4">${teamHtml}</td>
-                <td class="py-3 px-4"><span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-xl font-bold text-xs">${p.layanan || '-'}</span></td>
-                <td class="py-3 px-4 text-center font-bold">${p.jumlah || 1}</td>
-                <td class="py-3 px-4">
-                  <div class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</div>
-                  ${st === 'dp' ? `<div class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">DP: ${formatRp(p.dp)} | Sisa: ${formatRp(Math.max(0, (Number(p.total) || 0) - (Number(p.dp) || 0)))}</div>` : ''}
+                <td class="py-2.5 px-2.5 space-y-1">
+                  <div class="inline-block px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-lg font-bold text-[11px]">${p.layanan || '-'} <span class="opacity-75">(x${p.jumlah || 1})</span></div>
+                  ${teamHtml}
                 </td>
-                <td class="py-3 px-4">${statusBadge}</td>
-                <td class="py-3 px-4 text-center">
+                <td class="py-2.5 px-2.5">
+                  <div class="font-extrabold text-xs text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</div>
+                  ${st === 'dp' ? `<div class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">DP: ${formatRp(p.dp)}<br>Sisa: ${formatRp(Math.max(0, (Number(p.total) || 0) - (Number(p.dp) || 0)))}</div>` : ''}
+                </td>
+                <td class="py-2.5 px-2.5">${statusBadge}</td>
+                <td class="py-2.5 px-2.5 text-center">
                   ${p._isSyncing ? '<span class="spinner-border spinner-border-sm text-success"></span>' : `
                     <div class="flex items-center justify-center gap-1">
                       <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="showDetailPemasukan(${p.id})" title="Detail Order"><i class="fa-solid fa-circle-info"></i></button>
@@ -1403,7 +1403,7 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
       // Render Tab 2: Calon Client / Belum Bayar
       if (tbPending) {
         if (pendingList.length === 0) {
-          tbPending.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-6">Tidak ada calon client yang menunggu pembayaran 🎉</td></tr>`;
+          tbPending.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-6">Tidak ada calon client yang menunggu pembayaran 🎉</td></tr>`;
         } else {
           tbPending.innerHTML = pendingList.map((p, i) => {
             const cleanPhone = String(p.phone || '').replace(/[^0-9]/g, '');
@@ -1413,21 +1413,25 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
 
             return `
               <tr class="${p._isSyncing ? 'syncing-item' : ''} hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-400">${i + 1}</td>
-                <td class="py-3 px-4"><span class="px-2 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg font-mono font-bold text-[11px]">${p.id_trx || '-'}</span></td>
-                <td class="py-3 px-4 font-semibold" style="color: var(--text-main);">${safeDate(p.tanggal)}</td>
-                <td class="py-3 px-4">
-                  <div class="font-extrabold text-sm" style="color: var(--text-main);">${p.client || '-'}</div>
+                <td class="py-2.5 px-2.5 font-bold text-slate-400">${i + 1}</td>
+                <td class="py-2.5 px-2.5">
+                  <span class="px-1.5 py-0.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded font-mono font-bold text-[10px]">${p.id_trx || '-'}</span>
+                  <div class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-1"><i class="fa-regular fa-calendar me-1 text-slate-400"></i>${safeDate(p.tanggal)}</div>
+                </td>
+                <td class="py-2.5 px-2.5">
+                  <div class="font-extrabold text-xs leading-snug" style="color: var(--text-main);">${p.client || '-'}</div>
                   <div class="text-[11px] text-slate-500 font-medium mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>${p.phone || '-'}</div>
                 </td>
-                <td class="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">${p.team || '-'}</td>
-                <td class="py-3 px-4"><span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-xl font-bold text-xs">${p.layanan || '-'}</span></td>
-                <td class="py-3 px-4 font-extrabold text-sm text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</td>
-                <td class="py-3 px-4">${getOrderStatusBadge(p)}</td>
-                <td class="py-3 px-4 text-center">
+                <td class="py-2.5 px-2.5 space-y-1">
+                  <div class="inline-block px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-lg font-bold text-[11px]">${p.layanan || '-'}</div>
+                  <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300"><i class="fa-solid fa-user-check text-slate-400 me-1"></i>${p.team || '-'}</div>
+                </td>
+                <td class="py-2.5 px-2.5 font-extrabold text-xs text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</td>
+                <td class="py-2.5 px-2.5">${getOrderStatusBadge(p)}</td>
+                <td class="py-2.5 px-2.5 text-center">
                   ${p._isSyncing ? '<span class="spinner-border spinner-border-sm text-warning"></span>' : `
-                    <div class="flex items-center justify-center gap-1.5">
-                      <button class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-sm transition-all flex items-center gap-1" onclick="accBooking(${p.id})" title="ACC & Catat Pembayaran">
+                    <div class="flex items-center justify-center gap-1">
+                      <button class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-sm transition-all flex items-center gap-1" onclick="accBooking(${p.id})" title="ACC & Catat Pembayaran">
                         <i class="fa-solid fa-check-double"></i> ACC
                       </button>
                       ${waNum ? `<a href="${waHref}" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-all" title="Follow-up WA Client"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
@@ -1753,7 +1757,19 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
       let set = dbPengaturan.length > 0 ? dbPengaturan[0] : {};
       document.getElementById('invBrandName').innerText = set.brand || 'Kama Visual'; document.getElementById('invBrandTagline').innerText = set.tagline || 'Prewedding, Wedding Documentation Etc.'; document.getElementById('invPhoneKama').innerText = set.phone || '081999778556'; document.getElementById('invEmailKama').innerText = set.email || 'kamabalicreative@gmail.com'; document.getElementById('invBankName').innerText = set.bank || 'Bank Central Asia'; document.getElementById('invBankAcc').innerText = set.acc || '6485602503'; document.getElementById('invBankAccName').innerText = set.acc_name || 'Ni Putu Ayu Nely Pradnyawati'; document.getElementById('invSignName').innerText = set.brand || 'Kama Visual'; document.getElementById('invNotesText').innerText = set.notes_inv || 'All prices above are fixed prices. Please confirm after payment.';
 
-      const logoCont = document.getElementById('invLogoContainer'); if (set.logo_inv && set.logo_inv.length > 20) { logoCont.innerHTML = `<img src="${set.logo_inv}" alt="Logo" style="max-height:100%; max-width:100%; object-fit:contain;">`; logoCont.style.border = 'none'; } else { logoCont.innerHTML = `km`; logoCont.style.border = '2px solid #000'; }
+      const logoCont = document.getElementById('invLogoContainer');
+      const logoSrc = (set.logo_inv && set.logo_inv.length > 20) ? set.logo_inv : ((set.logo_app && set.logo_app.length > 20) ? set.logo_app : '');
+      if (logoSrc) {
+        logoCont.innerHTML = `<img src="${logoSrc}" alt="Logo" style="max-height:100%; max-width:100%; object-fit:contain;">`;
+        logoCont.style.background = 'transparent';
+        logoCont.style.border = 'none';
+        logoCont.classList.remove('bg-indigo-600', 'text-white');
+      } else {
+        logoCont.innerHTML = (set.app_logo_text || 'BH').toUpperCase();
+        logoCont.style.background = '#4f46e5';
+        logoCont.style.color = '#ffffff';
+        logoCont.style.border = 'none';
+      }
       const signCont = document.getElementById('invSignatureContainer'); if (set.ttd_inv && set.ttd_inv.length > 20) { signCont.innerHTML = `<img src="${set.ttd_inv}" style="max-height: 60px; max-width: 150px; object-fit: contain;">`; } else { signCont.innerHTML = `<svg width="150" height="40" viewBox="0 0 150 40"><path d="M10,35 C30,20 60,10 80,15 C100,20 120,30 140,20" stroke="black" fill="transparent" stroke-width="2"/><path d="M50,30 C70,10 90,5 110,25" stroke="black" fill="transparent" stroke-width="1"/></svg>`; }
 
       document.getElementById('invNo').innerText = `#INV/ ${currentInvoiceTrx.id_trx || Date.now().toString().slice(-5)}`; document.getElementById('invClient').innerText = currentInvoiceTrx.client || '-'; document.getElementById('invClientPhone').innerText = currentInvoiceTrx.phone || '-';

@@ -246,8 +246,25 @@ h1, h2, h3, h4, h5, h6,
   flex-grow: 1;
   margin-left: 270px;
   width: calc(100% - 270px);
-  padding: 1.75rem 2.25rem;
+  max-width: calc(100% - 270px);
+  overflow-x: hidden;
+  padding: 1.5rem 1.75rem;
   transition: margin-left 0.3s ease;
+}
+
+/* Prevent horizontal table slide on desktop across all menus */
+table.no-hscroll-table {
+  width: 100% !important;
+  white-space: normal !important;
+  table-layout: auto;
+}
+
+table.no-hscroll-table th,
+table.no-hscroll-table td {
+  white-space: normal !important;
+  word-break: break-word;
+  padding-left: 0.65rem !important;
+  padding-right: 0.65rem !important;
 }
 
 /* Mobile responsive sidebar */

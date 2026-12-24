@@ -233,21 +233,33 @@ const BookHiveI18n = {
       booking_no_service: 'Belum ada layanan yang tersedia.',
 
       // Invoice
+      inv_loading: 'Memuat Tagihan...',
       inv_title: 'Invoice Tagihan',
       inv_not_found: 'Invoice Tidak Ditemukan',
       inv_not_found_desc: 'Periksa kembali tautan tagihan yang Anda terima.',
       inv_back_booking: 'Kembali ke Booking',
       inv_billed_to: 'Kepada Yth.',
-      inv_waiting_payment: 'Menunggu Pembayaran',
-      inv_paid: 'Lunas',
+      inv_waiting_payment: 'MENUNGGU BAYAR',
+      inv_dp_acc: 'SUDAH DP (ACC)',
+      inv_paid: 'SUDAH LUNAS',
       inv_service_details: 'Rincian Layanan',
       inv_package_service: 'Paket/Layanan',
       inv_event_date: 'Tanggal Acara',
       inv_subtotal: 'Subtotal',
       inv_transport: 'Biaya Transport',
       inv_discount: 'Diskon',
+      inv_dp_paid: 'DP Masuk (Terverifikasi)',
       inv_total_bill: 'TOTAL TAGIHAN',
-      inv_payment_account: 'Rekening Pembayaran:',
+      inv_remaining_bill: 'SISA PELUNASAN',
+      inv_payment_account: 'Transfer Langsung ke Rekening Vendor',
+      inv_bank_label: 'Bank',
+      inv_acc_label: 'No. Rekening',
+      inv_owner_label: 'Atas Nama',
+      inv_copy_btn: 'Salin',
+      inv_bank_empty: 'Silakan hubungi admin melalui WhatsApp di bawah untuk mendapatkan nomor rekening transfer resmi.',
+      inv_transfer_hint: 'Silakan lakukan transfer DP atau pelunasan ke rekening di atas, lalu kirimkan <b>bukti transfer</b> melalui WhatsApp agar booking Anda segera diverifikasi & di-ACC admin.',
+      inv_wa_btn_dp: 'Kirim Bukti Transfer via WhatsApp',
+      inv_wa_btn_lunas: 'Kirim Bukti Pelunasan via WhatsApp',
       inv_copy_acc: 'Salin No. Rekening',
       inv_confirm_wa: 'Konfirmasi Pembayaran (WhatsApp)',
 
@@ -486,6 +498,37 @@ const BookHiveI18n = {
       booking_crew_loading: 'Checking crew availability...',
       booking_no_service: 'No services available at this moment.',
 
+      // Invoice
+      inv_loading: 'Loading Invoice...',
+      inv_title: 'Billing Invoice',
+      inv_not_found: 'Invoice Not Found',
+      inv_not_found_desc: 'Please double-check the invoice link you received.',
+      inv_back_booking: 'Back to Booking',
+      inv_billed_to: 'Billed To',
+      inv_waiting_payment: 'AWAITING PAYMENT',
+      inv_dp_acc: 'DEPOSIT PAID (APPROVED)',
+      inv_paid: 'PAID IN FULL',
+      inv_service_details: 'Service Details',
+      inv_package_service: 'Package / Service',
+      inv_event_date: 'Event Date',
+      inv_subtotal: 'Subtotal',
+      inv_transport: 'Transport Fee',
+      inv_discount: 'Discount',
+      inv_dp_paid: 'Deposit Paid (Verified)',
+      inv_total_bill: 'TOTAL AMOUNT DUE',
+      inv_remaining_bill: 'REMAINING BALANCE',
+      inv_payment_account: 'Direct Transfer to Vendor Account',
+      inv_bank_label: 'Bank',
+      inv_acc_label: 'Account Number',
+      inv_owner_label: 'Account Name',
+      inv_copy_btn: 'Copy',
+      inv_bank_empty: 'Please contact admin via WhatsApp below to get the official bank transfer account.',
+      inv_transfer_hint: 'Please transfer your deposit or full payment to the bank account above, then send your <b>transfer receipt</b> via WhatsApp for admin verification & approval.',
+      inv_wa_btn_dp: 'Send Transfer Proof via WhatsApp',
+      inv_wa_btn_lunas: 'Send Final Payment Proof via WhatsApp',
+      inv_copy_acc: 'Copy Account Number',
+      inv_confirm_wa: 'Confirm Payment (WhatsApp)',
+
       // Alerts / Modals
       swal_success: 'Success!',
       swal_error: 'An Error Occurred',
@@ -528,6 +571,9 @@ const BookHiveI18n = {
     }
     if (typeof window.loadAppBranding === 'function') {
       window.loadAppBranding();
+    }
+    if (typeof window.refreshInvoiceLanguage === 'function') {
+      window.refreshInvoiceLanguage();
     }
   },
 
