@@ -529,20 +529,36 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
         invLogoPrev.src = set.logo_inv;
         invLogoPrev.classList.remove('d-none');
       }
+      if (document.getElementById('setLogoInvoiceHidden')) {
+        document.getElementById('setLogoInvoiceHidden').value = set.logo_inv || '';
+      }
       const ttdPrev = document.getElementById('previewTtdInvoice');
       if (ttdPrev && set.ttd_inv) {
         ttdPrev.src = set.ttd_inv;
         ttdPrev.classList.remove('d-none');
+      }
+      if (document.getElementById('setTtdInvoiceHidden')) {
+        document.getElementById('setTtdInvoiceHidden').value = set.ttd_inv || '';
       }
       const appLogoPrev = document.getElementById('previewAppLogo');
       if (appLogoPrev && set.logo_app) {
         appLogoPrev.src = set.logo_app;
         appLogoPrev.classList.remove('d-none');
       }
+      if (document.getElementById('setLogoAppHidden')) {
+        document.getElementById('setLogoAppHidden').value = set.logo_app || '';
+      }
     };
 
     window.saveSettings = function () {
       let set = (dbPengaturan && dbPengaturan.length > 0) ? dbPengaturan[0] : {};
+      const logoInvVal = (document.getElementById('setLogoInvoiceHidden') && document.getElementById('setLogoInvoiceHidden').value) || set.logo_inv || '';
+      const ttdInvVal = (document.getElementById('setTtdInvoiceHidden') && document.getElementById('setTtdInvoiceHidden').value) || set.ttd_inv || '';
+
+      if (logoInvVal.length > 48000 || ttdInvVal.length > 48000) {
+        return Swal.fire('Gambar Terlalu Besar', 'Ukuran gambar melebihi batas penyimpanan Google Sheets (50.000 karakter). Silakan upload ulang gambar yang lebih kecil.', 'warning');
+      }
+
       const payload = {
         id: set.id || 1,
         isEdit: 'true',
@@ -554,8 +570,8 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
         acc: document.getElementById('setAcc') ? document.getElementById('setAcc').value : '',
         acc_name: document.getElementById('setAccName') ? document.getElementById('setAccName').value : '',
         notes_inv: document.getElementById('setNotes') ? document.getElementById('setNotes').value : '',
-        logo_inv: document.getElementById('setLogoInvoiceHidden') ? document.getElementById('setLogoInvoiceHidden').value : (set.logo_inv || ''),
-        ttd_inv: document.getElementById('setTtdInvoiceHidden') ? document.getElementById('setTtdInvoiceHidden').value : (set.ttd_inv || ''),
+        logo_inv: logoInvVal,
+        ttd_inv: ttdInvVal,
         app_name: set.app_name || 'BookHive',
         app_logo_text: set.app_logo_text || 'BH',
         logo_app: set.logo_app || '',
@@ -566,19 +582,22 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
         bonus_note: set.bonus_note || ''
       };
 
-      if (!dbPengaturan || dbPengaturan.length === 0) dbPengaturan = [payload];
-      else Object.assign(dbPengaturan[0], payload);
-      try { localStorage.setItem('bookhive_app_settings', JSON.stringify(dbPengaturan[0])); } catch(e){}
-      loadAppBranding();
-
+      if (!dbPengaturan || dbPengaturan.length === 0) dbPengaturan = [{ id: 1 }];
       handleOptimisticSave('Pengaturan', payload, dbPengaturan, null);
+      try { localStorage.setItem('bookhive_app_settings', JSON.stringify(payload)); } catch(e){}
+      loadAppBranding();
     };
 
     window.saveAppSetup = function () {
       let set = (dbPengaturan && dbPengaturan.length > 0) ? dbPengaturan[0] : {};
       const newAppName = document.getElementById('setAppName') ? document.getElementById('setAppName').value.trim() : (set.app_name || 'BookHive');
       const newLogoText = document.getElementById('setAppLogoText') ? document.getElementById('setAppLogoText').value.trim() : (set.app_logo_text || 'BH');
-      const newLogoApp = document.getElementById('setLogoAppHidden') ? document.getElementById('setLogoAppHidden').value : (set.logo_app || '');
+      const hiddenLogoEl = document.getElementById('setLogoAppHidden');
+      const newLogoApp = (hiddenLogoEl && hiddenLogoEl.value) ? hiddenLogoEl.value : (set.logo_app || '');
+
+      if (newLogoApp.length > 48000) {
+        return Swal.fire('Logo Terlalu Besar', 'Ukuran file logo melebihi batas penyimpanan Google Sheets (50.000 karakter). Silakan upload ulang logo.', 'warning');
+      }
 
       const payload = {
         id: set.id || 1,
@@ -596,35 +615,80 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
         app_name: newAppName,
         app_logo_text: newLogoText,
         logo_app: newLogoApp,
-        bonus_mode: set.bonus_mode || 'kelipatan_job',
-        bonus_min_job: set.bonus_min_job !== undefined ? set.bonus_min_job : 2,
-        bonus_nominal: set.bonus_nominal !== undefined ? set.bonus_nominal : 25000,
-        bonus_max_fee: set.bonus_max_fee !== undefined ? set.bonus_max_fee : 800000,
-        bonus_note: set.bonus_note || ''
+        bonus_mode: document.getElementById('setBonusMode') ? document.getElementById('setBonusMode').value : (set.bonus_mode || 'kelipatan_job'),
+        bonus_min_job: document.getElementById('setBonusMinJob') ? Number(document.getElementById('setBonusMinJob').value) : (set.bonus_min_job !== undefined ? set.bonus_min_job : 2),
+        bonus_nominal: document.getElementById('setBonusNominal') ? Number(document.getElementById('setBonusNominal').value) : (set.bonus_nominal !== undefined ? set.bonus_nominal : 25000),
+        bonus_max_fee: document.getElementById('setBonusMaxFee') ? Number(document.getElementById('setBonusMaxFee').value) : (set.bonus_max_fee !== undefined ? set.bonus_max_fee : 800000),
+        bonus_note: document.getElementById('setBonusNote') ? document.getElementById('setBonusNote').value : (set.bonus_note || '')
       };
 
-      if (!dbPengaturan || dbPengaturan.length === 0) dbPengaturan = [payload];
-      else Object.assign(dbPengaturan[0], payload);
-      try { localStorage.setItem('bookhive_app_settings', JSON.stringify(dbPengaturan[0])); } catch(e){}
-      loadAppBranding();
-
+      if (!dbPengaturan || dbPengaturan.length === 0) dbPengaturan = [{ id: 1 }];
       handleOptimisticSave('Pengaturan', payload, dbPengaturan, null);
+      try { localStorage.setItem('bookhive_app_settings', JSON.stringify(payload)); } catch(e){}
+      loadAppBranding();
     };
 
     window.handleImageUpload = function(inputEl, previewImgId, hiddenInputId) {
       if (inputEl.files && inputEl.files[0]) {
+        const file = inputEl.files[0];
         const reader = new FileReader();
         reader.onload = function(e) {
-          const base64 = e.target.result;
-          const prev = document.getElementById(previewImgId);
-          if (prev) {
-            prev.src = base64;
-            prev.classList.remove('d-none');
-          }
-          const hidden = document.getElementById(hiddenInputId);
-          if (hidden) hidden.value = base64;
+          const img = new Image();
+          img.onload = function() {
+            // Kompres & resize gambar otomatis agar selalu muat di sel Google Sheets (< 35.000 karakter)
+            const MAX_CHARS = 35000;
+            let maxDim = (hiddenInputId === 'setTtdInvoiceHidden') ? 260 : 200;
+            let quality = 0.82;
+            let compressed = '';
+
+            const renderToDataUrl = (dim, mime, q) => {
+              let w = img.width;
+              let h = img.height;
+              if (w > dim || h > dim) {
+                if (w >= h) { h = Math.round((h * dim) / w); w = dim; }
+                else { w = Math.round((w * dim) / h); h = dim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext('2d');
+              if (mime === 'image/jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+              }
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              return canvas.toDataURL(mime, q);
+            };
+
+            // Coba WebP dulu (mendukung transparansi & ukuran sangat kecil)
+            compressed = renderToDataUrl(maxDim, 'image/webp', quality);
+            // Jika browser tidak mendukung WebP atau masih terlalu besar, coba PNG/JPEG dengan ukuran lebih kecil
+            while (compressed.length > MAX_CHARS && maxDim >= 80) {
+              if (quality > 0.45) {
+                quality -= 0.15;
+              } else {
+                maxDim = Math.round(maxDim * 0.75);
+                quality = 0.75;
+              }
+              compressed = renderToDataUrl(maxDim, 'image/jpeg', quality);
+            }
+
+            if (compressed.length > 48000) {
+              Swal.fire('Gambar Terlalu Kompleks', 'Ukuran gambar masih terlalu besar setelah dikompres. Gunakan gambar logo yang lebih sederhana.', 'warning');
+              return;
+            }
+
+            const prev = document.getElementById(previewImgId);
+            if (prev) {
+              prev.src = compressed;
+              prev.classList.remove('d-none');
+            }
+            const hidden = document.getElementById(hiddenInputId);
+            if (hidden) hidden.value = compressed;
+          };
+          img.src = e.target.result;
         };
-        reader.readAsDataURL(inputEl.files[0]);
+        reader.readAsDataURL(file);
       }
     };
 
