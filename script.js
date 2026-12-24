@@ -713,7 +713,11 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
       const tahun = document.getElementById('dashTahun') ? document.getElementById('dashTahun').value : 'all';
       const bulan = document.getElementById('dashBulan') ? document.getElementById('dashBulan').value : 'all';
 
-      let filteredPem = dbPemasukan.filter(p => { let tgl = String(p.tanggal).split(',')[0].trim(); return (tahun === 'all' || tgl.startsWith(tahun)) && (bulan === 'all' || tgl.substring(5, 7) === bulan); });
+      let filteredPem = dbPemasukan.filter(p => {
+        if (getOrderStatus(p) === 'pending') return false; // Hanya hitung order yang sudah ACC (DP / Lunas)
+        let tgl = String(p.tanggal).split(',')[0].trim();
+        return (tahun === 'all' || tgl.startsWith(tahun)) && (bulan === 'all' || tgl.substring(5, 7) === bulan);
+      });
       let filteredPeng = dbPengeluaran.filter(peng => {
         let efD = String(peng.tanggal);
         if (peng.kategori === 'Fee Team' && peng.catatan && peng.catatan.includes('PEM_ID:')) {
@@ -988,7 +992,11 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
     window.showDetailTeam = function (name) {
       const tahun = document.getElementById('dashTahun') ? document.getElementById('dashTahun').value : 'all';
       const bulan = document.getElementById('dashBulan') ? document.getElementById('dashBulan').value : 'all';
-      let filteredPem = dbPemasukan.filter(p => { let tgl = String(p.tanggal).split(',')[0].trim(); return (tahun === 'all' || tgl.startsWith(tahun)) && (bulan === 'all' || tgl.substring(5, 7) === bulan); });
+      let filteredPem = dbPemasukan.filter(p => {
+        if (getOrderStatus(p) === 'pending') return false; // Hanya hitung order yang sudah ACC (DP / Lunas)
+        let tgl = String(p.tanggal).split(',')[0].trim();
+        return (tahun === 'all' || tgl.startsWith(tahun)) && (bulan === 'all' || tgl.substring(5, 7) === bulan);
+      });
 
       let filteredPengOps = dbPengeluaran.filter(peng => {
         let efD = String(peng.tanggal);
@@ -1185,76 +1193,254 @@ var currentUser = null, activePage = 'dashboard', isDataLoaded = false, currentI
     window.editProduk = function (id) { const p = dbProduk.find(x => x.id == id); if (!p) return; document.getElementById('prodId').value = p.id; document.getElementById('prodIsEdit').value = 'true'; document.getElementById('prodNama').value = p.nama; document.getElementById('prodHarga').value = p.harga; document.getElementById('prodJenis').value = p.jenis; document.getElementById('prodStatus').value = p.status; document.getElementById('prodCatatan').value = p.catatan; new bootstrap.Modal(document.getElementById('modalProduk')).show(); };
     window.saveProduk = function () { const payload = { id: document.getElementById('prodId').value, isEdit: document.getElementById('prodIsEdit').value, nama: document.getElementById('prodNama').value, harga: document.getElementById('prodHarga').value, jenis: document.getElementById('prodJenis').value, status: document.getElementById('prodStatus').value, catatan: document.getElementById('prodCatatan').value }; handleOptimisticSave('Produk', payload, dbProduk, 'modalProduk'); };
 
+    // Helper Status Pembayaran Client (3 Status: pending / dp / lunas)
+    window.getOrderStatus = function (p) {
+      if (!p) return 'pending';
+      const isLunas = p.is_lunas === true || String(p.is_lunas).toLowerCase() === 'true';
+      if (isLunas) return 'lunas';
+      if (Number(p.dp || 0) > 0) return 'dp';
+      return 'pending';
+    };
+
+    window.getOrderStatusBadge = function (p) {
+      const st = getOrderStatus(p);
+      if (st === 'lunas') {
+        return '<span class="px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 font-extrabold text-[11px]"><i class="fa-solid fa-check-circle me-1"></i>Sudah Lunas</span>';
+      }
+      if (st === 'dp') {
+        return '<span class="px-2.5 py-1 rounded-xl bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-300 dark:border-blue-800 font-extrabold text-[11px]"><i class="fa-solid fa-money-bill-wave me-1"></i>Sudah DP</span>';
+      }
+      return '<span class="px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800 font-extrabold text-[11px]"><i class="fa-solid fa-hourglass-half me-1"></i>Isi Form (Belum Bayar)</span>';
+    };
+
+    let activeOrderTab = 'acc';
+
+    window.switchOrderTab = function (tab) {
+      activeOrderTab = tab;
+      const panelAcc = document.getElementById('panelOrderAcc');
+      const panelPending = document.getElementById('panelOrderPending');
+      const btnAcc = document.getElementById('tabBtnOrderAcc');
+      const btnPending = document.getElementById('tabBtnOrderPending');
+
+      if (tab === 'pending') {
+        if (panelAcc) panelAcc.classList.add('d-none');
+        if (panelPending) panelPending.classList.remove('d-none');
+        if (btnPending) {
+          btnPending.className = 'px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 bg-amber-500 text-white shadow-md';
+          btnPending.style.color = '#ffffff';
+        }
+        if (btnAcc) {
+          btnAcc.className = 'px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 border glass-card';
+          btnAcc.style.color = 'var(--text-main)';
+        }
+      } else {
+        if (panelPending) panelPending.classList.add('d-none');
+        if (panelAcc) panelAcc.classList.remove('d-none');
+        if (btnAcc) {
+          btnAcc.className = 'px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 bg-indigo-600 text-white shadow-md';
+          btnAcc.style.color = '#ffffff';
+        }
+        if (btnPending) {
+          btnPending.className = 'px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all flex items-center gap-2 border glass-card';
+          btnPending.style.color = 'var(--text-main)';
+        }
+      }
+    };
+
+    window.onFilterStatusPemasukanChange = function () {
+      const val = document.getElementById('filterStatusPemasukan') ? document.getElementById('filterStatusPemasukan').value : 'all';
+      if (val === 'pending') switchOrderTab('pending');
+      else if (val === 'dp' || val === 'lunas') switchOrderTab('acc');
+      renderPemasukan();
+    };
+
+    window.accBooking = function (id) {
+      const p = dbPemasukan.find(x => x.id == id);
+      if (!p) return;
+      const total = Number(p.total || p.harga || 0);
+      const suggestedDp = Math.round(total * 0.3);
+
+      Swal.fire({
+        title: 'ACC Booking & Catat Pembayaran',
+        html: `
+          <div class="text-left text-xs space-y-3 mt-2">
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1">
+              <div><b>Client:</b> ${p.client || '-'} (${p.phone || '-'})</div>
+              <div><b>Paket:</b> ${p.layanan || '-'}</div>
+              <div><b>Total Tagihan:</b> <span class="font-bold text-indigo-600">${formatRp(total)}</span></div>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Status Pembayaran yang Diterima:</label>
+              <select id="accPayType" class="swal2-input !m-0 !w-full !text-xs !h-10" onchange="document.getElementById('accDpWrap').style.display = this.value === 'dp' ? 'block' : 'none'">
+                <option value="dp">💳 Sudah DP (Transfer DP Masuk)</option>
+                <option value="lunas">✅ Sudah Lunas (Transfer Penuh Masuk)</option>
+              </select>
+            </div>
+            <div id="accDpWrap">
+              <label class="block font-bold mb-1">Nominal DP yang Diterima (Rp):</label>
+              <input type="number" id="accDpAmount" class="swal2-input !m-0 !w-full !text-xs !h-10" value="${suggestedDp > 0 ? suggestedDp : 500000}" min="1">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-check-circle me-1"></i> ACC & Catat ke Order',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#10b981',
+        preConfirm: () => {
+          const type = document.getElementById('accPayType').value;
+          const dpVal = Number(document.getElementById('accDpAmount').value) || 0;
+          if (type === 'dp' && dpVal <= 0) {
+            Swal.showValidationMessage('Masukkan nominal DP yang valid (lebih dari 0)');
+            return false;
+          }
+          return { type, dpVal };
+        }
+      }).then(res => {
+        if (!res.isConfirmed || !res.value) return;
+        const { type, dpVal } = res.value;
+        const cleanedNotes = String(p.catatan || '').replace(/\[BOOKING ONLINE - MENUNGGU TRANSFER\]\n?/gi, '').trim();
+        const isLunas = type === 'lunas' || dpVal >= total;
+
+        const payload = {
+          ...p,
+          isEdit: 'true',
+          dp: isLunas ? total : dpVal,
+          is_lunas: isLunas,
+          catatan: cleanedNotes
+        };
+        delete payload._isSyncing;
+
+        handleOptimisticSave('Pemasukan', payload, dbPemasukan, null);
+        switchOrderTab('acc');
+      });
+    };
+
     window.renderPemasukan = function () {
       const tb = document.getElementById('tbody-pemasukan');
+      const tbPending = document.getElementById('tbody-pending-booking');
       const filterStatus = document.getElementById('filterStatusPemasukan') ? document.getElementById('filterStatusPemasukan').value : 'all';
       const fTahun = document.getElementById('pemTahun') ? document.getElementById('pemTahun').value : 'all';
       const fBulan = document.getElementById('pemBulan') ? document.getElementById('pemBulan').value : 'all';
 
-      let filteredData = dbPemasukan.filter(x => { let tgl = String(x.tanggal).split(',')[0].trim(); return (fTahun === 'all' || tgl.startsWith(fTahun)) && (fBulan === 'all' || tgl.substring(5, 7) === fBulan); });
-      if (filterStatus === 'lunas') filteredData = filteredData.filter(p => p.is_lunas === true || String(p.is_lunas) === 'true');
-      else if (filterStatus === 'belum') filteredData = filteredData.filter(p => p.is_lunas !== true && String(p.is_lunas) !== 'true');
+      const dateFiltered = dbPemasukan.filter(x => {
+        let tgl = String(x.tanggal || '').split(',')[0].trim();
+        return (fTahun === 'all' || tgl.startsWith(fTahun)) && (fBulan === 'all' || tgl.substring(5, 7) === fBulan);
+      });
 
-      if (filteredData.length === 0) { tb.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-4">Tidak ada transaksi ditemukan</td></tr>`; return; }
+      const pendingList = dateFiltered.filter(p => getOrderStatus(p) === 'pending');
+      let accList = dateFiltered.filter(p => getOrderStatus(p) !== 'pending');
 
-      tb.innerHTML = filteredData.map((p, i) => {
-        let rawDate = String(p.tanggal || ''); let tglHtml = '';
-        if (rawDate.includes(',')) {
-          let tglArr = rawDate.split(',');
-          tglHtml = `<div class="flex flex-col gap-1">
-            <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold"><i class="fa-regular fa-clock me-1"></i>D1: ${safeDate(tglArr[0])}</span>
-            <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold"><i class="fa-regular fa-clock me-1"></i>D2: ${safeDate(tglArr[1])}</span>
-          </div>`;
+      if (document.getElementById('badgeCountAcc')) document.getElementById('badgeCountAcc').innerText = accList.length;
+      if (document.getElementById('badgeCountPending')) document.getElementById('badgeCountPending').innerText = pendingList.length;
+
+      if (filterStatus === 'lunas') accList = accList.filter(p => getOrderStatus(p) === 'lunas');
+      else if (filterStatus === 'dp') accList = accList.filter(p => getOrderStatus(p) === 'dp');
+
+      // Render Tab 1: Order & Pemasukan (ACC)
+      if (tb) {
+        if (accList.length === 0) {
+          tb.innerHTML = `<tr><td colspan="10" class="text-center text-muted py-6">Tidak ada order terkonfirmasi pada filter ini</td></tr>`;
         } else {
-          tglHtml = `<span class="font-medium text-slate-700 dark:text-slate-300">${safeDate(p.tanggal)}</span>`;
-        }
+          tb.innerHTML = accList.map((p, i) => {
+            let rawDate = String(p.tanggal || ''); let tglHtml = '';
+            if (rawDate.includes(',')) {
+              let tglArr = rawDate.split(',');
+              tglHtml = `<div class="flex flex-col gap-1">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold"><i class="fa-regular fa-clock me-1"></i>D1: ${safeDate(tglArr[0])}</span>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold"><i class="fa-regular fa-clock me-1"></i>D2: ${safeDate(tglArr[1])}</span>
+              </div>`;
+            } else {
+              tglHtml = `<span class="font-medium text-slate-700 dark:text-slate-300">${safeDate(p.tanggal)}</span>`;
+            }
 
-        let rawTeam = String(p.team || ''); let teamHtml = '';
-        if (rawTeam.includes('|')) {
-          let tmArr = rawTeam.split('|');
-          teamHtml = `<div class="flex flex-col gap-0.5">
-            <span class="font-bold text-[11px] text-indigo-600 dark:text-indigo-400">D1: ${tmArr[0] ? tmArr[0].trim() : '-'}</span>
-            <span class="font-bold text-[11px] text-purple-600 dark:text-purple-400">D2: ${tmArr[1] ? tmArr[1].trim() : '-'}</span>
-          </div>`;
+            let rawTeam = String(p.team || ''); let teamHtml = '';
+            if (rawTeam.includes('|')) {
+              let tmArr = rawTeam.split('|');
+              teamHtml = `<div class="flex flex-col gap-0.5">
+                <span class="font-bold text-[11px] text-indigo-600 dark:text-indigo-400">D1: ${tmArr[0] ? tmArr[0].trim() : '-'}</span>
+                <span class="font-bold text-[11px] text-purple-600 dark:text-purple-400">D2: ${tmArr[1] ? tmArr[1].trim() : '-'}</span>
+              </div>`;
+            } else {
+              teamHtml = `<span class="font-semibold text-slate-800 dark:text-slate-200">${p.team || '-'}</span>`;
+            }
+
+            const st = getOrderStatus(p);
+            const statusBadge = getOrderStatusBadge(p);
+
+            return `
+              <tr class="${p._isSyncing ? 'syncing-item' : ''} hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                <td class="py-3 px-4 font-bold text-slate-400">${i + 1}</td>
+                <td class="py-3 px-4"><span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 border rounded-lg font-mono font-bold text-[11px]">${p.id_trx || '-'}</span></td>
+                <td class="py-3 px-4">${tglHtml}</td>
+                <td class="py-3 px-4">
+                  <div class="font-extrabold text-sm" style="color: var(--text-main);">${p.client || '-'}</div>
+                  <div class="text-[11px] text-slate-500 font-medium mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>${p.phone || '-'}</div>
+                </td>
+                <td class="py-3 px-4">${teamHtml}</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-xl font-bold text-xs">${p.layanan || '-'}</span></td>
+                <td class="py-3 px-4 text-center font-bold">${p.jumlah || 1}</td>
+                <td class="py-3 px-4">
+                  <div class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</div>
+                  ${st === 'dp' ? `<div class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5">DP: ${formatRp(p.dp)} | Sisa: ${formatRp(Math.max(0, (Number(p.total) || 0) - (Number(p.dp) || 0)))}</div>` : ''}
+                </td>
+                <td class="py-3 px-4">${statusBadge}</td>
+                <td class="py-3 px-4 text-center">
+                  ${p._isSyncing ? '<span class="spinner-border spinner-border-sm text-success"></span>' : `
+                    <div class="flex items-center justify-center gap-1">
+                      <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="showDetailPemasukan(${p.id})" title="Detail Order"><i class="fa-solid fa-circle-info"></i></button>
+                      <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-50 dark:hover:bg-slate-700 text-cyan-600 dark:text-cyan-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="openInvoicePreview(${p.id})" title="Invoice Tagihan"><i class="fa-solid fa-file-invoice"></i></button>
+                      <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="editPemasukan(${p.id})" title="Edit / Pelunasan"><i class="fa-solid fa-pen"></i></button>
+                      <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="delData('Pemasukan', ${p.id})" title="Hapus Order"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                  `}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Tab 2: Calon Client / Belum Bayar
+      if (tbPending) {
+        if (pendingList.length === 0) {
+          tbPending.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-6">Tidak ada calon client yang menunggu pembayaran 🎉</td></tr>`;
         } else {
-          teamHtml = `<span class="font-semibold text-slate-800 dark:text-slate-200">${p.team || '-'}</span>`;
+          tbPending.innerHTML = pendingList.map((p, i) => {
+            const cleanPhone = String(p.phone || '').replace(/[^0-9]/g, '');
+            const waNum = cleanPhone.startsWith('0') ? '62' + cleanPhone.substring(1) : cleanPhone;
+            const waMsg = encodeURIComponent(`Halo Kak ${p.client || ''}, kami menerima pengisian form booking (${p.id_trx || ''}) untuk paket *${p.layanan || ''}*. Silakan kirimkan bukti transfer DP/pelunasan di chat ini agar jadwal bisa segera kami ACC & kunci ya Kak! 🙏`);
+            const waHref = waNum ? `https://wa.me/${waNum}?text=${waMsg}` : '#';
+
+            return `
+              <tr class="${p._isSyncing ? 'syncing-item' : ''} hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition-colors">
+                <td class="py-3 px-4 font-bold text-slate-400">${i + 1}</td>
+                <td class="py-3 px-4"><span class="px-2 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg font-mono font-bold text-[11px]">${p.id_trx || '-'}</span></td>
+                <td class="py-3 px-4 font-semibold" style="color: var(--text-main);">${safeDate(p.tanggal)}</td>
+                <td class="py-3 px-4">
+                  <div class="font-extrabold text-sm" style="color: var(--text-main);">${p.client || '-'}</div>
+                  <div class="text-[11px] text-slate-500 font-medium mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>${p.phone || '-'}</div>
+                </td>
+                <td class="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">${p.team || '-'}</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-xl font-bold text-xs">${p.layanan || '-'}</span></td>
+                <td class="py-3 px-4 font-extrabold text-sm text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</td>
+                <td class="py-3 px-4">${getOrderStatusBadge(p)}</td>
+                <td class="py-3 px-4 text-center">
+                  ${p._isSyncing ? '<span class="spinner-border spinner-border-sm text-warning"></span>' : `
+                    <div class="flex items-center justify-center gap-1.5">
+                      <button class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shadow-sm transition-all flex items-center gap-1" onclick="accBooking(${p.id})" title="ACC & Catat Pembayaran">
+                        <i class="fa-solid fa-check-double"></i> ACC
+                      </button>
+                      ${waNum ? `<a href="${waHref}" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-all" title="Follow-up WA Client"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                      <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-600 border border-slate-200 dark:border-slate-700 transition-all" onclick="showDetailPemasukan(${p.id})" title="Detail Booking"><i class="fa-solid fa-circle-info"></i></button>
+                      <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-rose-600 border border-slate-200 dark:border-slate-700 transition-all" onclick="delData('Pemasukan', ${p.id})" title="Tolak / Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                  `}
+                </td>
+              </tr>
+            `;
+          }).join('');
         }
-
-        const isLunas = p.is_lunas === true || String(p.is_lunas).toLowerCase() === 'true';
-        const statusBadge = isLunas
-          ? '<span class="px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 font-extrabold text-[11px]"><i class="fa-solid fa-check-circle me-1"></i>LUNAS</span>'
-          : '<span class="px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800 font-extrabold text-[11px]"><i class="fa-solid fa-clock me-1"></i>BELUM LUNAS</span>';
-
-        return `
-          <tr class="${p._isSyncing ? 'syncing-item' : ''} hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-            <td class="py-3 px-4 font-bold text-slate-400">${i + 1}</td>
-            <td class="py-3 px-4"><span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 border rounded-lg font-mono font-bold text-[11px]">${p.id_trx || '-'}</span></td>
-            <td class="py-3 px-4">${tglHtml}</td>
-            <td class="py-3 px-4">
-              <div class="font-extrabold text-sm" style="color: var(--text-main);">${p.client || '-'}</div>
-              <div class="text-[11px] text-slate-500 font-medium mt-0.5"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>${p.phone || '-'}</div>
-            </td>
-            <td class="py-3 px-4">${teamHtml}</td>
-            <td class="py-3 px-4"><span class="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 rounded-xl font-bold text-xs">${p.layanan || '-'}</span></td>
-            <td class="py-3 px-4 text-center font-bold">${p.jumlah || 1}</td>
-            <td class="py-3 px-4">
-              <div class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">${formatRp(p.total)}</div>
-              ${Number(p.dp || 0) > 0 && !isLunas ? `<div class="text-[10px] text-amber-600 font-semibold mt-0.5">DP: ${formatRp(p.dp)} (Sisa: ${formatRp((Number(p.total) || 0) - (Number(p.dp) || 0))})</div>` : ''}
-            </td>
-            <td class="py-3 px-4">${statusBadge}</td>
-            <td class="py-3 px-4 text-center">
-              ${p._isSyncing ? '<span class="spinner-border spinner-border-sm text-success"></span>' : `
-                <div class="flex items-center justify-center gap-1">
-                  <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="showDetailPemasukan(${p.id})" title="Detail Order"><i class="fa-solid fa-circle-info"></i></button>
-                  <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-50 dark:hover:bg-slate-700 text-cyan-600 dark:text-cyan-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="openInvoicePreview(${p.id})" title="Invoice Tagihan"><i class="fa-solid fa-file-invoice"></i></button>
-                  <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="editPemasukan(${p.id})" title="Edit Order"><i class="fa-solid fa-pen"></i></button>
-                  <button class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 transition-all" onclick="delData('Pemasukan', ${p.id})" title="Hapus Order"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              `}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      }
     };
 
     window.showDetailPemasukan = function (id) {

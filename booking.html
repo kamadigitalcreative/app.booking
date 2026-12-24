@@ -632,6 +632,7 @@
         let scheduleBreakdown = dateInputs.map((d, idx) => `Hari ${idx + 1}: ${d} (${startInputs[idx] || '09:00'} - ${endInputs[idx] || '13:00'})`).join(' | ');
         bookingNotes = bookingNotes ? `${bookingNotes}\n[Jadwal: ${scheduleBreakdown}]` : `[Jadwal: ${scheduleBreakdown}]`;
       }
+      bookingNotes = bookingNotes ? `[BOOKING ONLINE - MENUNGGU TRANSFER]\n${bookingNotes}` : `[BOOKING ONLINE - MENUNGGU TRANSFER]`;
 
       let prodName = selectedProduct.nama || selectedProduct.nama_produk || 'Paket';
       let basePrice = Number(selectedProduct.harga) || 0;
